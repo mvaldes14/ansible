@@ -150,6 +150,18 @@
             fail_msg: "starship is not installed or is not executable"
             success_msg: "starship is installed and executable"
 
+        - name: Check AWS CLI Command
+          ansible.builtin.command: /usr/local/bin/aws --version
+          register: aws_cli_command
+          changed_when: false
+
+        - name: Assert AWS CLI v2 Is Installed
+          ansible.builtin.assert:
+            that:
+              - aws_cli_command.stdout is match('aws-cli/2\\.')
+            fail_msg: "AWS CLI v2 is not installed"
+            success_msg: "AWS CLI v2 is installed"
+
         - name: Check fzf-tab Plugin Exists
           ansible.builtin.stat:
             path: "/home/{{ username }}/.oh-my-zsh/custom/plugins/fzf-tab/fzf-tab.plugin.zsh"

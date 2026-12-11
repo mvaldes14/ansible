@@ -1,0 +1,58 @@
+---
+- name: Setup AWS CLI v2
+  become: true
+  when: node_setup_install_aws_cli
+  block:
+    - name: Assert AWS CLI Architecture Is Supported
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.architecture in node_setup_aws_cli_arch_map
+        fail_msg: "Unsupported AWS CLI architecture: {{ ansible_facts.architecture }}"
+
+    - name: Check AWS CLI Installed
+      ansible.builtin.command: "{{ node_setup_aws_cli_bin_dir }}/aws --version"
+      register: node_setup_aws_cli_version
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Install AWS CLI v2
+      when: node_setup_aws_cli_version.rc != 0
+      block:
+        - name: Install AWS CLI Dependencies
+          ansible.builtin.apt:
+            name:
+              - unzip
+            state: present
+            update_cache: true
+
+        - name: Download AWS CLI Installer
+          ansible.builtin.get_url:
+            url: "https://awscli.amazonaws.com/awscli-exe-linux-{{ node_setup_aws_cli_arch_map[ansible_facts.architecture] }}.zip"
+            dest: "{{ node_setup_aws_cli_archive }}"
+            mode: "0644"
+
+        - name: Extract AWS CLI Installer
+          ansible.builtin.unarchive:
+            src: "{{ node_setup_aws_cli_archive }}"
+            dest: /tmp
+            remote_src: true
+
+        - name: Run AWS CLI Installer
+          ansible.builtin.command:
+            argv:
+              - /tmp/aws/install
+              - --install-dir
+              - "{{ node_setup_aws_cli_install_dir }}"
+              - --bin-dir
+              - "{{ node_setup_aws_cli_bin_dir }}"
+          args:
+            creates: "{{ node_setup_aws_cli_bin_dir }}/aws"
+
+        - name: Remove AWS CLI Installer Files
+          ansible.builtin.file:
+            path: "{{ item }}"
+            state: absent
+          loop:
+            - "{{ node_setup_aws_cli_archive }}"
+            - /tmp/aws

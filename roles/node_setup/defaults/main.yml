@@ -42,6 +42,16 @@ shell_extra_packages:
   - fzf
   - zoxide
 
+# AWS CLI v2 setup
+node_setup_install_aws_cli: true
+node_setup_aws_cli_arch_map:
+  x86_64: x86_64
+  aarch64: aarch64
+  arm64: aarch64
+node_setup_aws_cli_archive: /tmp/awscliv2.zip
+node_setup_aws_cli_install_dir: /usr/local/aws-cli
+node_setup_aws_cli_bin_dir: /usr/local/bin
+
 # Enable/disable pihole service management
 pihole_enabled: false
 

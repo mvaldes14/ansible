@@ -1,8 +1,8 @@
 # node_setup
 
-Linux baseline: SSH access, Tailscale, MOTD, zsh, Oh My Zsh, shell plugins and
-Starship. Kubernetes integration belongs to `k8s_node`; agent tooling belongs to
-`remote_work`.
+Linux baseline: SSH access, Tailscale, MOTD, zsh, Oh My Zsh, shell plugins,
+Starship and AWS CLI v2. Kubernetes integration belongs to `k8s_node`; agent
+tooling belongs to `remote_work`.
 
 ## Shell ownership
 
@@ -30,6 +30,7 @@ node_setup_dotfiles_repo: https://github.com/mvaldes14/dotfiles.git
 node_setup_dotfiles_dir: /home/mvaldes/git/dotfiles
 node_setup_dotfiles_version: main
 node_setup_dotfiles_update: false
+node_setup_install_aws_cli: true
 node_setup_install_tailscale: true
 node_setup_tailscale_auth_key: "" # supply through secrets when auto-joining
 node_setup_tailscale_up_args: []
