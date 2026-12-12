@@ -19,7 +19,6 @@ remote_work_packages:
   - gh
   - git
   - jq
-  - neovim
   - openssh-client
   - python3
   - python3-venv
@@ -31,19 +30,12 @@ remote_work_packages:
   - wget
   - yq
 
-# System-wide development runtimes.
+# Development runtimes managed by mise.
 remote_work_install_go: true
 remote_work_go_version: latest
+remote_work_nodejs_version: 22
 remote_work_install_docker: true
 remote_work_docker_package: docker.io
-
-# Pi requires Node.js >= 22.19.0 when running the installer non-interactively.
-remote_work_manage_nodejs: true
-remote_work_nodejs_major_version: 22
-remote_work_nodejs_min_version: 22.19.0
-remote_work_nodesource_setup_script: https://deb.nodesource.com/setup_22.x
-remote_work_nodesource_curl_connect_timeout: 20
-remote_work_nodesource_curl_max_time: 120
 
 # Remote helper CLIs installed on every remote work machine.
 remote_work_install_herdr: true
@@ -57,6 +49,8 @@ remote_work_mise_tools:
   - kubectl@latest
   - flux2@latest
   - helm@latest
+  - terraform@latest
+  - aws-cli@latest
   - k9s@latest
   - kubie@latest
   - kustomize@latest
@@ -64,10 +58,12 @@ remote_work_mise_tools:
   - lazygit@latest
   - neovim@latest
   - uv@latest
+  - "node@{{ remote_work_nodejs_version }}"
 # Mise tool names do not always match their installed executable names.
 remote_work_mise_tool_bin_map:
   flux2: flux
   neovim: nvim
+  aws-cli: aws
 remote_work_install_task: true
 remote_work_task_install_script: https://taskfile.dev/install.sh
 remote_work_install_pi: true

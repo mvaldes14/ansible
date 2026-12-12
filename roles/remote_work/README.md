@@ -6,13 +6,13 @@ checkout and shell links; this role only consumes its AI bootstrap script.
 
 ## What it does
 
-- Installs remote-dev packages (`git`, `tmux`, `neovim`, `ripgrep`, `fd`, `jq`, `bat`, `eza`, `atuin`, `stow`, Python venv support, etc.); baseline shell setup (`zsh`, `fzf`, `zoxide`, Starship, Oh My Zsh) lives in `node_setup`
+- Installs remote-dev packages (`git`, `tmux`, `ripgrep`, `fd`, `jq`, `bat`, `eza`, `atuin`, `stow`, Python venv support, etc.); baseline shell setup (`zsh`, `fzf`, `zoxide`, Starship, Oh My Zsh) lives in `node_setup`
 - Installs the latest Go toolchain through mise for the remote-work user
 - Installs Docker Engine, enables its service, and grants the remote-work user access through the `docker` group
-- Installs Node.js 22 from NodeSource before installing pi, because pi's installer requires Node.js 22.19.0+ in non-interactive sessions
+- Installs Node.js 22 through mise; links `node`, `npm`, and `npx` shims into `/usr/local/bin` for non-interactive installers
 - Installs Herdr with `curl -fsSL https://herdr.dev/install.sh | sh`
 - Installs mise with `curl -fsSL https://mise.run | sh` and links it into `/usr/local/bin`
-- Uses mise for the shared Mac/Linux CLI baseline and links its shims into `/usr/local/bin`: `kubectl`, `flux`, `helm`, `k9s`, `kubie`, `kustomize`, `stern`, `lazygit`, `neovim`, and `uv`
+- Uses mise for the shared Mac/Linux CLI baseline and links its shims into `/usr/local/bin`: `kubectl`, `flux`, `helm`, `terraform`, `aws`, `k9s`, `kubie`, `kustomize`, `stern`, `lazygit`, `neovim`, and `uv`
 - Installs Go Task with `curl -fsSL https://taskfile.dev/install.sh | sh -s -- -d -b /usr/local/bin`
 - Installs pi with bounded curl/install timeouts and only retries when no usable pi binary exists
 - Installs Obsidian Headless with `npm install -g obsidian-headless`
@@ -33,9 +33,7 @@ remote_work_install_go: true
 remote_work_go_version: latest
 remote_work_install_docker: true
 remote_work_docker_package: docker.io
-remote_work_manage_nodejs: true
-remote_work_nodejs_major_version: 22
-remote_work_nodejs_min_version: 22.19.0
+remote_work_nodejs_version: 22
 remote_work_install_herdr: true
 remote_work_install_mise: true
 remote_work_mise_install_script: https://mise.run
@@ -44,6 +42,8 @@ remote_work_mise_tools:
   - kubectl@latest
   - flux2@latest
   - helm@latest
+  - terraform@latest
+  - aws-cli@latest
   - k9s@latest
   - kubie@latest
   - kustomize@latest
@@ -51,9 +51,11 @@ remote_work_mise_tools:
   - lazygit@latest
   - neovim@latest
   - uv@latest
+  - node@22
 remote_work_mise_tool_bin_map:
   flux2: flux
   neovim: nvim
+  aws-cli: aws
 remote_work_install_task: true
 remote_work_install_pi: true
 remote_work_pi_install_marker: /home/mvaldes/.local/share/pi-node

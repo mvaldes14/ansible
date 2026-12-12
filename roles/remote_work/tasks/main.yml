@@ -85,42 +85,6 @@
     force: true
   when: remote_work_batcat_binary.stat.exists
 
-- name: Setup Node.js Runtime
-  tags:
-    - remote_work
-    - pkg
-    - nodejs
-  become: true
-  when: remote_work_manage_nodejs
-  block:
-    - name: Check Node.js Version
-      ansible.builtin.command:
-        cmd: node --version
-      register: remote_work_nodejs_version
-      changed_when: false
-      failed_when: false
-      check_mode: false
-
-    - name: Install NodeSource Repository
-      ansible.builtin.shell:
-        cmd: >-
-          set -o pipefail && curl -fsSL
-          --connect-timeout {{ remote_work_nodesource_curl_connect_timeout }}
-          --max-time {{ remote_work_nodesource_curl_max_time }}
-          {{ remote_work_nodesource_setup_script }} | bash -
-        executable: /bin/bash
-      changed_when: true
-      when:
-        - not ansible_check_mode
-        - remote_work_nodejs_version.rc != 0 or (remote_work_nodejs_version.stdout | regex_replace('^v', '')) is version(remote_work_nodejs_min_version, '<')
-
-    - name: Install Node.js
-      ansible.builtin.apt:
-        name: nodejs
-        state: latest
-        update_cache: true
-      when: not ansible_check_mode
-
 - name: Setup Remote Work CLIs
   tags:
     - remote_work
@@ -231,6 +195,22 @@
       when:
         - remote_work_install_mise
         - remote_work_mise_tools | length > 0
+
+    - name: Link Node.js Package Manager Shims Into System Path
+      tags:
+        - mise_tools
+      become: true
+      ansible.builtin.file:
+        src: "{{ remote_work_home }}/.local/share/mise/shims/{{ item }}"
+        dest: "/usr/local/bin/{{ item }}"
+        state: link
+        force: true
+      loop:
+        - npm
+        - npx
+      when:
+        - remote_work_install_mise
+        - "'node' in (remote_work_mise_tools | map('regex_replace', '@.*$', '') | list)"
 
     - name: Check Mise Go Toolchain
       tags:

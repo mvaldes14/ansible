@@ -6,8 +6,6 @@
       ansible.builtin.import_tasks: structure.yml
     - name: Setup User Shell
       ansible.builtin.import_tasks: shell.yml
-    - name: Setup AWS CLI
-      ansible.builtin.import_tasks: aws_cli.yml
     - name: Setup SSH Access
       ansible.builtin.import_tasks: access.yml
     - name: Setup MOTD
